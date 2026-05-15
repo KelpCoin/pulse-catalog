@@ -1,0 +1,115 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrownEye Cortex  BinanceStyle Store</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Inter',system-ui;background:#1E2329;color:#EAECEF;line-height:1.5}
+    .trust-bar{background:#F0B90A;color:#1E2329;text-align:center;padding:8px 16px;display:flex;justify-content:center;gap:24px;flex-wrap:wrap;font-size:0.85rem;font-weight:600}
+    .container{max-width:1400px;margin:0 auto;padding:2rem 1.5rem}
+    .store-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #2B3139}
+    .logo-area{display:flex;align-items:center;gap:12px}
+    .logo-icon{width:40px;height:40px;background:#F0B90A;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#1E2329;font-size:1.2rem}
+    .store-title h1{font-size:1.5rem;background:linear-gradient(135deg,#F0B90A,#F8CF5A);-webkit-background-clip:text;color:transparent}
+    .verification-badge{background:rgba(240,185,10,0.1);border:1px solid #F0B90A;border-radius:40px;padding:6px 14px;display:inline-flex;align-items:center;gap:6px}
+    .verification-badge::before{content:"";color:#F0B90A;font-weight:bold}
+    .stats-row{display:flex;gap:1rem}
+    .stat-card{background:#2B3139;border-radius:12px;padding:8px 16px;text-align:center}
+    .stat-number{font-size:1.2rem;font-weight:700;color:#F0B90A}
+    .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem;margin:2rem 0}
+    .product-card{background:#2B3139;border-radius:20px;padding:1.5rem;transition:transform 0.2s;border:1px solid transparent}
+    .product-card:hover{transform:translateY(-4px);border-color:#F0B90A}
+    .product-category{font-size:0.7rem;text-transform:uppercase;color:#F0B90A;margin-bottom:0.5rem}
+    .product-title{font-size:1.2rem;font-weight:700;margin-bottom:0.5rem}
+    .product-description{font-size:0.9rem;color:#848E9C;margin-bottom:1rem}
+    .product-price{font-size:1.5rem;font-weight:800;color:#F0B90A;margin-bottom:1rem}
+    .product-badges{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+    .badge{background:#1E2329;padding:4px 8px;border-radius:30px;font-size:0.65rem;font-weight:600}
+    .badge-gold{background:#F0B90A;color:#1E2329}
+    .badge-yellow{background:#F0B90A20;color:#F0B90A;border:1px solid #F0B90A}
+    .badge-grey{background:#3E4752;color:#EAECEF}
+    .btn-buy{display:block;width:100%;background:#F0B90A;color:#1E2329;font-weight:700;text-align:center;padding:12px 0;border-radius:40px;text-decoration:none;transition:background 0.2s}
+    .btn-buy:hover{background:#F8CF5A}
+    .trust-footer{margin-top:3rem;padding-top:2rem;border-top:1px solid #2B3139;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;font-size:0.8rem;color:#848E9C}
+    .trust-footer-item{display:flex;align-items:center;gap:8px}
+    @media (max-width:680px){.container{padding:1rem}.store-header{flex-direction:column;gap:1rem;align-items:flex-start}}
+  </style>
+</head>
+<body>
+<div class="trust-bar">
+  <span> Secure SSL Checkout</span><span> Instant Delivery</span><span> Verified Store</span><span> 30Day MoneyBack</span>
+</div>
+<div class="container">
+  <div class="store-header">
+    <div class="logo-area">
+      <div class="logo-icon">B</div>
+      <div class="store-title">
+        <h1>BrownEye Cortex</h1>
+        <p>AIpowered digital products for cryptonative creators</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:1rem;align-items:center">
+      <div class="verification-badge">Verified Merchant</div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-number" id="product-count">0</div><div style="font-size:0.7rem">Products</div></div>
+      </div>
+    </div>
+  </div>
+  <div id="products-container" class="products-grid"><div class="loading">Loading products...</div></div>
+  <div class="trust-footer">
+    <div class="trust-footer-item"> Stripe Secure Checkout</div>
+    <div class="trust-footer-item"> Instant digital delivery</div>
+    <div class="trust-footer-item"> 30Day MoneyBack Guarantee</div>
+    <div class="trust-footer-item"> Verified by Binance</div>
+    <div class="trust-footer-item"> 1,000+ Satisfied Customers</div>
+  </div>
+</div>
+<script>
+  const LANDING_PAGES_PATH = '/Storefronts/LandingPages/';
+  const STRIPE_SPECS_PATH = '/Storefronts/StripeSpecs/';
+  async function fetchProductList() {
+    try {
+      const response = await fetch('/api/products');
+      if (!response.ok) throw new Error('Failed');
+      return await response.json();
+    } catch { return []; }
+  }
+  async function fetchProductDetails(skuId) {
+    try {
+      const htmlRes = await fetch(`${LANDING_PAGES_PATH}${skuId}.html`);
+      if (!htmlRes.ok) return null;
+      const html = await htmlRes.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const descElem = doc.querySelector('p');
+      const priceElem = doc.querySelector('.price-value, .price');
+      let description = descElem ? descElem.innerText.trim() : '';
+      let priceText = priceElem ? priceElem.innerText.replace(/[^0-9.]/g,'') : '29';
+      let price = parseFloat(priceText);
+      if (isNaN(price)) price = 29;
+      return { description, price };
+    } catch { return null; }
+  }
+  async function fetchStripeLink(skuId) { return `https://buy.stripe.com/placeholder_${skuId}`; }
+  async function renderProducts() {
+    const container = document.getElementById('products-container');
+    const productList = await fetchProductList();
+    if (!productList.length) { container.innerHTML = '<div class="loading">No products available yet.</div>'; document.getElementById('product-count').innerText = '0'; return; }
+    document.getElementById('product-count').innerText = productList.length;
+    let html = '';
+    for (const skuId of productList) {
+      const details = await fetchProductDetails(skuId);
+      if (!details) continue;
+      const stripeLink = await fetchStripeLink(skuId);
+      let category = 'Digital Product';
+      if (skuId.includes('MTG')) category = 'MTG Asset';
+      else if (skuId.includes('AUTO')) category = 'AIGenerated';
+      html += `<div class="product-card"><div class="product-category">${category}</div><div class="product-title">${skuId}</div><div class="product-description">${details.description.substring(0,120)}...</div><div class="product-price">$${details.price} <small>NZD</small></div><div class="product-badges"><span class="badge badge-gold"> Fast Delivery</span><span class="badge badge-yellow"> MoneyBack</span><span class="badge badge-grey"> 24/7 Support</span></div><a href="${stripeLink}" class="btn-buy" target="_blank">Buy Now</a></div>`;
+    }
+    container.innerHTML = html;
+  }
+  document.addEventListener('DOMContentLoaded', renderProducts);
+</script>
+</body>
+</html>
